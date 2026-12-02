@@ -133,6 +133,7 @@
             <a href="#how-it-works" class="site-nav__link" data-scroll-target="how-it-works" data-scroll-spy="how-it-works">Donate</a>
             <a href="#featured-clothing" class="site-nav__link" data-scroll-target="featured-clothing" data-scroll-spy="featured-clothing">Browse</a>
             <a href="#about-revogue" class="site-nav__link" data-scroll-target="about-revogue" data-scroll-spy="about-revogue">About</a>
+            <a href="#credits" class="site-nav__link" data-scroll-target="credits" data-scroll-spy="credits">Credits</a>
           </nav>
 
           <div class="site-nav__actions">
@@ -397,7 +398,7 @@
             </div>
           </div>
 
-          <div class="footer-credits" data-scroll-reveal="curtain">
+          <div id="credits" class="footer-credits" data-scroll-reveal="curtain">
             <div class="footer-credits__heading">Engineering &amp; Design Credits</div>
             <div class="footer-credits__grid">
               <article class="credit-card credit-card--lead">

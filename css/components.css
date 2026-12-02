@@ -5,8 +5,9 @@
 /* Brand Wordmark + Botanical Leaf */
 .brand-mark {
   display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.16rem;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.55rem;
@@ -16,8 +17,28 @@
   user-select: none;
 }
 
+.brand-mark__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.brand-mark__sub {
+  font-family: var(--font-sans);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  line-height: 1;
+}
+
 .brand-mark--light {
   color: var(--color-ivory);
+}
+
+.brand-mark--light .brand-mark__sub {
+  color: var(--color-sage);
 }
 
 .brand-mark__leaf {

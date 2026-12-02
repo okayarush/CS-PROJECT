@@ -47,11 +47,14 @@
     const leafColor = light ? '#A8B89A' : '#4C7A5B';
     return `
       <span class="${cls}">
-        <span>Revogue</span>
-        <svg class="brand-mark__leaf" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M4 18C6 11 12 6 20 5C19 13 14 18 7 19" stroke="${leafColor}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M4 18C8.5 14.5 13 11 19 6" stroke="${leafColor}" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
+        <span class="brand-mark__row">
+          <span>Revogue</span>
+          <svg class="brand-mark__leaf" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 18C6 11 12 6 20 5C19 13 14 18 7 19" stroke="${leafColor}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 18C8.5 14.5 13 11 19 6" stroke="${leafColor}" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-mark__sub">PROPERTY OF ARVA</span>
       </span>
     `;
   }

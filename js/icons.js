@@ -54,7 +54,6 @@
             <path d="M4 18C8.5 14.5 13 11 19 6" stroke="${leafColor}" stroke-width="1.4" stroke-linecap="round"/>
           </svg>
         </span>
-        <span class="brand-mark__sub">PROPERTY OF ARVA</span>
       </span>
     `;
   }

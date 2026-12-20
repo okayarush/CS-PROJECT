@@ -23,22 +23,8 @@
   gap: 0.4rem;
 }
 
-.brand-mark__sub {
-  font-family: var(--font-sans);
-  font-size: 0.56rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-  line-height: 1;
-}
-
 .brand-mark--light {
   color: var(--color-ivory);
-}
-
-.brand-mark--light .brand-mark__sub {
-  color: var(--color-sage);
 }
 
 .brand-mark__leaf {

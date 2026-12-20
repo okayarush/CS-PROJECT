@@ -557,11 +557,11 @@
       say: 'Explain that state persists in localStorage across reloads, and click Reset in the sidebar to restore the clean dataset.'
     },
     {
-      title: '10. Explain Future Node.js + MySQL Scaling',
+      title: '10. Explain the Node.js + PostgreSQL Backend',
       route: '#/',
       email: null,
       openUrl: '../nodejs/',
-      say: 'Open /nodejs to show judges how USE_MOCK_API = false switches Revogue.API to Express + MySQL with zero UI rewrites.'
+      say: 'Open /nodejs to show judges how USE_MOCK_API = false switches Revogue.API to Express + PostgreSQL with zero UI rewrites.'
     }
   ];
 

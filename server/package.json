@@ -2,7 +2,7 @@
   "name": "revogue-server",
   "version": "1.0.0",
   "private": true,
-  "description": "Revogue REST API: Node.js + Express + MySQL",
+  "description": "Revogue REST API: Node.js + Express + PostgreSQL",
   "main": "src/index.js",
   "type": "commonjs",
   "engines": {
@@ -11,14 +11,16 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "db:setup": "node scripts/setup-db.js"
+    "db:setup": "node scripts/setup-db.js",
+    "db:reset": "node scripts/setup-db.js --reset"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.0",
     "bcryptjs": "^3.0.2",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.7",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mysql2": "^3.14.0"
+    "pg": "^8.23.1"
   }
 }

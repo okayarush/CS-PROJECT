@@ -1,4 +1,11 @@
 .agent
 .impeccable
 .DS_Store
-server
+.vscode
+node_modules
+server/node_modules
+server/.env
+server/uploads
+.env
+.env*.local
+.env.*

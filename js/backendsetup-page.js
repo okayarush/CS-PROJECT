@@ -1,6 +1,6 @@
 /* ==========================================================================
    Revogue /backendsetup controller
-   Checks the API server, the MySQL database and this browser's live-mode setting,
+   Checks the API server, the PostgreSQL database and this browser's live-mode setting,
    and keeps checking every few seconds until everything is connected.
    ========================================================================== */
 
@@ -89,12 +89,13 @@
   }
 
   const DB_ERRORS = {
-    ECONNREFUSED: ['MySQL isn’t running, or it’s on a different port than DB_PORT in server/.env.', 'Start MySQL'],
-    ER_ACCESS_DENIED_ERROR: ['MySQL refused the user name or password. Fix DB_USER and DB_PASSWORD in server/.env, then restart the server.', 'Wrong password'],
-    ER_BAD_DB_ERROR: ['The revogue database doesn’t exist yet. Run npm run db:setup (step 4).', 'Not created'],
-    ER_NO_SUCH_TABLE: ['MySQL is connected but the tables are missing. Run npm run db:setup (step 4).', 'No tables'],
-    ENOTFOUND: ['DB_HOST in server/.env doesn’t point to a MySQL server.', 'Host not found'],
-    ETIMEDOUT: ['MySQL didn’t answer in time. Check DB_HOST and DB_PORT in server/.env.', 'Timed out']
+    NO_DATABASE_URL: ['DATABASE_URL isn’t set. Add it to server/.env (step 3), or to the Vercel project’s environment variables when deployed.', 'Not configured'],
+    AUTH_FAILED: ['The database refused the password in DATABASE_URL. Copy the URL again from Vercel, then restart the server.', 'Wrong password'],
+    NO_DATABASE: ['The database named in DATABASE_URL doesn’t exist. Copy the URL again from Vercel.', 'Not found'],
+    NO_TABLES: ['The database is connected but the tables are missing. Run npm run db:setup (step 4).', 'No tables'],
+    ECONNREFUSED: ['Nothing is answering at the address in DATABASE_URL. Check the URL in server/.env.', 'Unreachable'],
+    ENOTFOUND: ['The host in DATABASE_URL doesn’t exist. Copy the URL again from Vercel.', 'Host not found'],
+    ETIMEDOUT: ['The database didn’t answer in time. Check your internet connection.', 'Timed out']
   };
 
   async function runChecks() {
@@ -115,11 +116,11 @@
         state.server = { state: 'ok', detail: `Responding at ${state.url}/api` };
         const db = data.db || {};
         if (db.seeded) {
-          state.db = { state: 'ok', detail: `Connected to “${data.database}” · ${db.users} accounts` };
+          state.db = { state: 'ok', detail: `Connected to PostgreSQL · ${db.users} accounts` };
         } else if (db.connected && !db.error) {
           state.db = { state: 'fail', label: 'Empty', detail: 'The tables exist but hold no accounts. Run npm run db:setup (step 4).' };
         } else {
-          const [detail, label] = DB_ERRORS[db.error] || [`MySQL returned an error (${db.error}). Check the server terminal.`, 'Error'];
+          const [detail, label] = DB_ERRORS[db.error] || [`The database returned an error (${db.error}). Check the server logs.`, 'Error'];
           state.db = { state: 'fail', label, detail };
         }
       }
@@ -201,7 +202,7 @@
 
       state.login = { state: 'ok' };
       out.className = 'form-hint is-ok';
-      out.textContent = `Passed: signed in, loaded ${mine.data.length} requests from MySQL, signed out.`;
+      out.textContent = `Passed: signed in, loaded ${mine.data.length} requests from the database, signed out.`;
     } catch (err) {
       state.login = { state: 'fail' };
       out.className = 'form-hint is-fail';
@@ -350,6 +351,7 @@
     const note = $('#setup-context-note');
     const { protocol, hostname } = global.location;
     let text = '';
+    if (SERVED_BY_BACKEND && protocol !== 'file:') return; // the API lives on this same address
     if (protocol === 'file:') {
       text = 'This page was opened as a file. Browsers block the checks from there: open the project with Live Server and visit /backendsetup/ instead.';
     } else if (protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(hostname)) {

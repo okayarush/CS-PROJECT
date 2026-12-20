@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Revogue — Connect the Live Backend</title>
-  <meta name="description" content="Step-by-step guide to running Revogue's Node.js, Express and MySQL backend locally, with live checks that confirm each part is connected." />
+  <meta name="description" content="Step-by-step guide to running Revogue's Node.js, Express and PostgreSQL backend locally, with live checks that confirm each part is connected." />
   <meta name="theme-color" content="#1B3A2F" />
 
 
@@ -81,7 +81,7 @@
             <li class="status-row" data-check="db">
               <span class="status-row__icon" aria-hidden="true"></span>
               <div class="status-row__text">
-                <strong>MySQL database</strong>
+                <strong>PostgreSQL database</strong>
                 <span class="status-row__detail"></span>
               </div>
               <span class="status-pill"></span>
@@ -120,12 +120,11 @@
             <span class="setup-step__num">1</span>
             <div class="setup-step__body">
               <div class="setup-step__head">
-                <h3>Install Node.js and MySQL</h3>
+                <h3>Install Node.js</h3>
               </div>
-              <p>You need <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a> 20 or newer and <a href="https://dev.mysql.com/downloads/mysql/" target="_blank" rel="noopener">MySQL</a> 8 or newer. Make sure MySQL is running and that you know its root password. Check both are installed:</p>
+              <p>You need <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a> 20 or newer. The database is a hosted PostgreSQL database on Neon, created through Vercel, so there is no database to install. Check your Node.js version:</p>
               <div class="code-wrap">
-                <pre class="code-box"><code>node -v
-mysql --version</code></pre>
+                <pre class="code-box"><code>node -v</code></pre>
               </div>
             </div>
           </li>
@@ -136,10 +135,9 @@ mysql --version</code></pre>
               <div class="setup-step__head">
                 <h3>Install the server's packages</h3>
               </div>
-              <p>The backend lives in the <code>server/</code> folder. Install its packages once:</p>
+              <p>The backend lives in the <code>server/</code> folder. From the project folder, install its packages once:</p>
               <div class="code-wrap">
-                <pre class="code-box"><code>cd server
-npm install</code></pre>
+                <pre class="code-box"><code>npm install</code></pre>
               </div>
             </div>
           </li>
@@ -148,21 +146,22 @@ npm install</code></pre>
             <span class="setup-step__num">3</span>
             <div class="setup-step__body">
               <div class="setup-step__head">
-                <h3>Add your settings</h3>
+                <h3>Connect to the database</h3>
               </div>
               <p>Copy the example settings file:</p>
               <div class="code-wrap">
-                <pre class="code-box"><code>cp .env.example .env</code></pre>
+                <pre class="code-box"><code>cp server/.env.example server/.env</code></pre>
               </div>
-              <p>Open <code>server/.env</code> and fill in two values: your MySQL password, and a long random secret used to sign logins. This command prints a secret you can paste:</p>
+              <p>Open <code>server/.env</code> and fill in two values. <code>DATABASE_URL</code> is on Vercel: open the <strong>revogue</strong> project &rarr; <strong>Storage</strong> &rarr; <strong>revogue-db</strong> and copy it from the <code>.env.local</code> tab. <code>JWT_SECRET</code> is any long random string; this command prints one:</p>
               <div class="code-wrap">
                 <pre class="code-box"><code>node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"</code></pre>
               </div>
               <div class="code-wrap">
                 <pre class="code-box"><code><span class="tok-muted"># server/.env</span>
-<span class="tok-terra">DB_PASSWORD</span>=<span class="tok-sage">your-mysql-root-password</span>
+<span class="tok-terra">DATABASE_URL</span>=<span class="tok-sage">postgresql://...neon.tech/neondb?sslmode=require</span>
 <span class="tok-terra">JWT_SECRET</span>=<span class="tok-sage">paste-the-secret-here</span></code></pre>
               </div>
+              <p class="form-hint">Your laptop and revogue.vercel.app use this same database, so anything you change while testing locally shows up on the live site too.</p>
             </div>
           </li>
 
@@ -170,14 +169,14 @@ npm install</code></pre>
             <span class="setup-step__num">4</span>
             <div class="setup-step__body">
               <div class="setup-step__head">
-                <h3>Create the database</h3>
+                <h3>Create the tables</h3>
                 <span class="status-pill" data-step-pill></span>
               </div>
-              <p>This creates the <code>revogue</code> database, its five tables and the demo accounts and listings. Running it again resets everything to the starting data.</p>
+              <p>This creates the five tables and the demo accounts and listings, but only when the database is empty, so it's safe to run any time. To wipe everything and go back to the demo data, run <code>npm run db:reset</code> instead.</p>
               <div class="code-wrap">
                 <pre class="code-box"><code>npm run db:setup</code></pre>
               </div>
-              <p class="form-hint">Expect: <code>Database "revogue" is ready: { users: 5, clothing: 8, requests: 4, distributions: 2 }</code></p>
+              <p class="form-hint">Expect: <code>Database is ready: { users: 5, clothing: 8, requests: 4, distributions: 2 }</code>, or <code>The database is already set up</code> if it was done before.</p>
             </div>
           </li>
 
@@ -217,7 +216,7 @@ npm install</code></pre>
                 <h3>Test a real login</h3>
                 <span class="status-pill" data-step-pill></span>
               </div>
-              <p>This signs in as the demo recipient, loads their requests from MySQL, then signs out. If it passes, the app can keep you logged in.</p>
+              <p>This signs in as the demo recipient, loads their requests from the database, then signs out. If it passes, the app can keep you logged in.</p>
               <div class="setup-step__actions">
                 <button type="button" class="btn btn-secondary btn-sm" id="login-test-btn">Run login test</button>
                 <span class="form-hint" id="login-test-result" aria-live="polite"></span>
@@ -252,19 +251,19 @@ npm install</code></pre>
         <dl class="trouble-list">
           <div class="trouble-item">
             <dt>API server: no response</dt>
-            <dd>The server isn't running, or it's on another port. Run <code>npm start</code> in <code>server/</code> and leave that terminal open. If you set <code>PORT</code> in <code>.env</code>, change the backend address above to match.</dd>
+            <dd>The server isn't running, or it's on another port. Run <code>npm start</code> in the project folder and leave that terminal open. If you set <code>PORT</code> in <code>.env</code>, change the backend address above to match.</dd>
           </div>
           <div class="trouble-item">
-            <dt>MySQL isn't running</dt>
-            <dd>Start the MySQL service (MySQL Workbench, System Settings on a Mac, or Services on Windows), then press <strong>Check now</strong>.</dd>
+            <dt>Database address missing</dt>
+            <dd>Add <code>DATABASE_URL</code> to <code>server/.env</code> (step 3), then restart the server with <kbd>Ctrl</kbd> + <kbd>C</kbd> and <code>npm start</code>.</dd>
           </div>
           <div class="trouble-item">
-            <dt>MySQL refused the password</dt>
-            <dd>Fix <code>DB_USER</code> and <code>DB_PASSWORD</code> in <code>server/.env</code>, then restart the server with <kbd>Ctrl</kbd> + <kbd>C</kbd> and <code>npm start</code>.</dd>
+            <dt>Database refused the password, or can't be reached</dt>
+            <dd>Copy <code>DATABASE_URL</code> again from Vercel into <code>server/.env</code> and check your internet connection, then restart the server.</dd>
           </div>
           <div class="trouble-item">
             <dt>Database or tables missing</dt>
-            <dd>Run <code>npm run db:setup</code> in <code>server/</code>. No restart needed.</dd>
+            <dd>Run <code>npm run db:setup</code> in the project folder. No restart needed.</dd>
           </div>
           <div class="trouble-item">
             <dt>Logged in, then logged out on the next click</dt>
@@ -276,7 +275,7 @@ npm install</code></pre>
           </div>
           <div class="trouble-item">
             <dt>The app says "Cannot reach the Revogue server"</dt>
-            <dd>The API server stopped while live mode was on. Start it again with <code>npm start</code>, or turn live mode off to go back to demo data.</dd>
+            <dd>Locally: the API server stopped while live mode was on. Start it again with <code>npm start</code>, or turn live mode off to go back to demo data. On the live site: open this page there to see which part is failing.</dd>
           </div>
           <div class="trouble-item">
             <dt>Port 3000 is already in use</dt>
@@ -293,7 +292,7 @@ npm install</code></pre>
         <div>
           <span id="setup-footer-logo"></span>
           <p class="footer-tagline">
-            One frontend, two modes: demo data in the browser, or Node.js, Express and MySQL when the server is running.
+            One frontend, two modes: demo data in the browser, or Node.js, Express and PostgreSQL when the server is running.
           </p>
         </div>
         <div class="footer-col">
@@ -318,7 +317,7 @@ npm install</code></pre>
           <ul>
             <li><span>Frontend: HTML, CSS, Vanilla JS</span></li>
             <li><span>Backend: Node.js + Express</span></li>
-            <li><span>Database: MySQL 8</span></li>
+            <li><span>Database: PostgreSQL (Neon)</span></li>
           </ul>
         </div>
       </div>

@@ -408,7 +408,7 @@
                 </div>
                 <div class="credit-card__role">Project Lead &amp; Systems Architect</div>
                 <p class="credit-card__desc">
-                  Conceived Revogue and architected the full platform—role-based access control, core data &amp; state engine, backend-ready API layer, Node.js/MySQL integration plan, and visual design system.
+                  Conceived Revogue and architected the full platform—role-based access control, core data &amp; state engine, backend-ready API layer, Node.js backend integration plan, and visual design system.
                 </p>
                 <div class="credit-tags">
                   <span class="credit-tag">System Architecture</span>

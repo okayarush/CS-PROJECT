@@ -10,25 +10,25 @@
       frontend: `await Revogue.API.clothing.createListing({\n  title: 'Olive Utility Denim Jacket',\n  category: 'Outerwear', size: 'M',\n  condition: 'GOOD', image_url: fileOrUrl\n});`,
       http: `POST /api/clothing\nAuthorization: Bearer <donor_jwt>\nContent-Type: multipart/form-data\n\n{ category: "Outerwear", size: "M", condition: "GOOD" }`,
       express: `1. verifyJWT + requireRole('DONOR')\n2. Validate condition === 'GOOD' (reject FAIR/DAMAGED)\n3. Multer saves photo to /uploads/garments/\n4. Force approval_status='PENDING', availability='UNAVAILABLE'`,
-      sql: `INSERT INTO clothing (\n  donor_user_id, category, size, condition,\n  description, image_url, approval_status, availability_status\n) VALUES (?, ?, ?, 'GOOD', ?, ?, 'PENDING', 'UNAVAILABLE');`
+      sql: `INSERT INTO clothing (\n  donor_user_id, category, size, condition,\n  description, image_url, approval_status, availability_status\n) VALUES (\$1, \$2, \$3, 'GOOD', \$4, \$5, 'PENDING', 'UNAVAILABLE');`
     },
     {
       frontend: `await Revogue.API.clothing.reviewListing(\n  'CL-105', 'APPROVED', 'Clean condition verified.'\n);`,
       http: `PATCH /api/clothing/CL-105/review\nAuthorization: Bearer <admin_jwt>\nContent-Type: application/json\n\n{ "decision": "APPROVED", "remarks": "Clean condition verified." }`,
       express: `1. verifyJWT + requireRole('ADMIN')\n2. Require non-empty remarks if decision === 'REJECTED'\n3. Look up admin_id for current user\n4. APPROVED sets availability_status = 'AVAILABLE'`,
-      sql: `UPDATE clothing\nSET approval_status = 'APPROVED',\n    availability_status = 'AVAILABLE',\n    reviewed_by_admin_id = ?, review_remarks = ?\nWHERE cloth_id = ? AND approval_status = 'PENDING';`
+      sql: `UPDATE clothing\nSET approval_status = 'APPROVED',\n    availability_status = 'AVAILABLE',\n    reviewed_by_admin_id = \$1, review_remarks = \$2\nWHERE cloth_id = \$3 AND approval_status = 'PENDING';`
     },
     {
       frontend: `await Revogue.API.requests.create({\n  cloth_id: 'CL-105',\n  distribution_preference: 'PICKUP',\n  message: 'Needed for college commute'\n});`,
       http: `POST /api/requests\nAuthorization: Bearer <recipient_jwt>\nContent-Type: application/json\n\n{ "cloth_id": "CL-105", "distribution_preference": "PICKUP" }`,
       express: `1. verifyJWT + requireRole('RECIPIENT')\n2. Check garment is APPROVED and AVAILABLE\n3. Block duplicate active (PENDING/APPROVED) requests\n4. Strip donor contact info from all recipient responses`,
-      sql: `INSERT INTO requests (\n  recipient_user_id, cloth_id, status,\n  distribution_preference, message\n) VALUES (?, ?, 'PENDING', ?, ?);`
+      sql: `INSERT INTO requests (\n  recipient_user_id, cloth_id, status,\n  distribution_preference, message\n) VALUES (\$1, \$2, 'PENDING', \$3, \$4);`
     },
     {
       frontend: `await Revogue.API.distributions.updateStatus(\n  'DST-301', 'COMPLETED', 'Handover signed.'\n);`,
       http: `PATCH /api/distributions/DST-301/status\nAuthorization: Bearer <admin_jwt>\nContent-Type: application/json\n\n{ "status": "COMPLETED", "remarks": "Handover signed." }`,
-      express: `1. verifyJWT + requireRole('ADMIN')\n2. Open MySQL TRANSACTION for atomic handover\n3. Update distribution -> COMPLETED\n4. Sync request -> FULFILLED & clothing -> DISTRIBUTED`,
-      sql: `BEGIN;\nUPDATE distributions SET status='COMPLETED', remarks=? WHERE dist_id=?;\nUPDATE requests SET status='FULFILLED' WHERE request_id=?;\nUPDATE clothing SET availability_status='DISTRIBUTED' WHERE cloth_id=?;\nCOMMIT;`
+      express: `1. verifyJWT + requireRole('ADMIN')\n2. Open a PostgreSQL TRANSACTION for atomic handover\n3. Update distribution -> COMPLETED\n4. Sync request -> FULFILLED & clothing -> DISTRIBUTED`,
+      sql: `BEGIN;\nUPDATE distributions SET status='COMPLETED', remarks=\$1 WHERE dist_id=\$2;\nUPDATE requests SET status='FULFILLED' WHERE request_id=\$1;\nUPDATE clothing SET availability_status='DISTRIBUTED' WHERE cloth_id=\$1;\nCOMMIT;`
     }
   ];
 
@@ -85,7 +85,7 @@
         summaryEl.textContent =
           mode === 'demo'
             ? 'Active now (USE_MOCK_API = true): Browser views call Revogue.API, which executes business rules locally in StorageService + localStorage.'
-            : 'Future production mode (USE_MOCK_API = false): Browser views stay 100% unchanged; Revogue.API sends REST JSON requests to Express + MySQL.';
+            : 'Future production mode (USE_MOCK_API = false): Browser views stay 100% unchanged; Revogue.API sends REST JSON requests to Express + PostgreSQL.';
       }
     };
 
@@ -117,7 +117,7 @@
           <pre class="code-box"><code>${escapeHtml(step.express)}</code></pre>
         </div>
         <div class="trace-card">
-          <h3>4. Parameterized MySQL Query</h3>
+          <h3>4. Parameterized PostgreSQL Query</h3>
           <pre class="code-box"><code>${escapeHtml(step.sql)}</code></pre>
         </div>
       `;

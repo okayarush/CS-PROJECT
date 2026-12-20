@@ -1,31 +1,60 @@
-const mysql = require('mysql2/promise');
+const { Pool, types } = require('pg');
 const config = require('./config');
 
-const pool = mysql.createPool({
-  ...config.db,
-  connectionLimit: 10,
-  timezone: 'Z', // store and read DATETIME as UTC
-  dateStrings: ['DATE'] // distribution_date stays 'YYYY-MM-DD' like the frontend expects
+// DATE columns stay 'YYYY-MM-DD' strings, like the frontend expects.
+types.setTypeParser(1082, (value) => value);
+// COUNT(*) comes back as BIGINT; our counts are small, so return plain numbers.
+types.setTypeParser(20, (value) => Number(value));
+
+// Neon URLs say sslmode=require, which pg already enforces as full certificate checks.
+// Say verify-full outright: same behaviour, and it stays strict in future pg versions.
+const connectionString = config.db.url
+  ? config.db.url.replace(/sslmode=(require|prefer|verify-ca)\b/, 'sslmode=verify-full')
+  : undefined;
+
+const pool = new Pool({
+  connectionString,
+  max: config.dbPoolSize,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 8000
 });
+pool.on('error', (err) => console.error('[revogue] idle database client error:', err.message));
+
+/* Route SQL uses "?" placeholders; Postgres wants $1, $2, ... */
+function toPg(sql) {
+  let i = 0;
+  return sql.replace(/\?/g, () => `$${++i}`);
+}
 
 async function query(sql, params) {
-  const [rows] = await pool.query(sql, params);
-  return rows;
+  const result = await pool.query(toPg(sql), params);
+  return result.rows;
+}
+
+/* A transaction-bound connection whose query() returns [rows], so route code reads the same
+   for single queries and transactions. */
+function wrapClient(client) {
+  return {
+    async query(sql, params) {
+      const result = await client.query(toPg(sql), params);
+      return [result.rows];
+    }
+  };
 }
 
 /* Runs fn(conn) inside a transaction; commits on success, rolls back on any error. */
 async function withTransaction(fn) {
-  const conn = await pool.getConnection();
+  const client = await pool.connect();
   try {
-    await conn.beginTransaction();
-    const result = await fn(conn);
-    await conn.commit();
+    await client.query('BEGIN');
+    const result = await fn(wrapClient(client));
+    await client.query('COMMIT');
     return result;
   } catch (err) {
-    await conn.rollback();
+    await client.query('ROLLBACK').catch(() => {});
     throw err;
   } finally {
-    conn.release();
+    client.release();
   }
 }
 

@@ -38,18 +38,23 @@ api.use(readSession);
 
 /* Used by /backendsetup to show whether the server and database are ready. */
 api.get('/health', async (req, res) => {
-  const db = { connected: false, seeded: false, users: 0, error: null };
-  try {
-    const [row] = await query('SELECT COUNT(*) AS n FROM users');
-    db.connected = true;
-    db.users = Number(row.n);
-    db.seeded = db.users > 0;
-  } catch (err) {
-    // Only the error code, never the message: enough for the setup page to suggest a fix.
-    db.error = err.code || 'UNKNOWN';
-    db.connected = err.code === 'ER_NO_SUCH_TABLE'; // reached MySQL, tables just missing
+  const db = { engine: 'postgres', connected: false, seeded: false, users: 0, error: null };
+  // Only an error name, never the message: enough for the setup page to suggest a fix.
+  const NAMES = { '28P01': 'AUTH_FAILED', '3D000': 'NO_DATABASE', '42P01': 'NO_TABLES' };
+  if (!config.db.url) {
+    db.error = 'NO_DATABASE_URL';
+  } else {
+    try {
+      const [row] = await query('SELECT COUNT(*) AS n FROM users');
+      db.connected = true;
+      db.users = Number(row.n);
+      db.seeded = db.users > 0;
+    } catch (err) {
+      db.error = NAMES[err.code] || err.code || 'UNKNOWN';
+      db.connected = err.code === '42P01'; // reached Postgres, tables just missing
+    }
   }
-  res.set('Cache-Control', 'no-store').json({ ok: true, service: 'revogue-api', database: config.db.database, db });
+  res.set('Cache-Control', 'no-store').json({ ok: true, service: 'revogue-api', db });
 });
 api.use(require('./routes/auth'));
 api.use(require('./routes/clothing'));

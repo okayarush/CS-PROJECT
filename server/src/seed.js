@@ -16,9 +16,11 @@ const toDate = (v) => (v ? new Date(v) : null);
 
 async function insertRows(conn, table, rows, columns) {
   if (!rows.length) return;
-  const cols = columns.map((c) => `\`${c}\``).join(', ');
-  const values = rows.map((row) => columns.map((c) => row[c]));
-  await conn.query(`INSERT INTO ${table} (${cols}) VALUES ?`, [values]);
+  const cols = columns.map((c) => `"${c}"`).join(', ');
+  const tuple = `(${columns.map(() => '?').join(', ')})`;
+  const placeholders = rows.map(() => tuple).join(', ');
+  const values = rows.flatMap((row) => columns.map((c) => (row[c] === undefined ? null : row[c])));
+  await conn.query(`INSERT INTO ${table} (${cols}) VALUES ${placeholders}`, values);
 }
 
 /* Clears all tables and loads the seed data. Expects the schema to exist already. */
@@ -28,17 +30,16 @@ async function seedDatabase(conn) {
   const users = await Promise.all(
     state.users.map(async (u) => ({
       ...u,
-      // Seed passwords are plain text in seed-data.js ('demo123'); hash them for MySQL.
+      // Seed passwords are plain text in seed-data.js ('demo123'); hash them before storing.
       password_hash: await bcrypt.hash(u.password_hash, 10),
       created_at: toDate(u.created_at)
     }))
   );
 
-  await conn.query('SET FOREIGN_KEY_CHECKS = 0');
+  // Children first, so every foreign key stays satisfied.
   for (const t of ['distributions', 'requests', 'clothing', 'admins', 'users']) {
     await conn.query(`DELETE FROM ${t}`);
   }
-  await conn.query('SET FOREIGN_KEY_CHECKS = 1');
 
   await insertRows(conn, 'users', users, [
     'user_id', 'name', 'email', 'password_hash', 'phone', 'address', 'role', 'recipient_type', 'created_at'

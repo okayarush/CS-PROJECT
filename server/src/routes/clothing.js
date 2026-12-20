@@ -8,7 +8,7 @@ const router = express.Router();
 const str = (v) => String(v == null ? '' : v).trim();
 
 /* Public listing columns: no donor id or contact details ever leave the server here. */
-const MARKET_COLUMNS = `cloth_id, title, category, size, fit, \`condition\`, description, image_url,
+const MARKET_COLUMNS = `cloth_id, title, category, size, fit, "condition", description, image_url,
   approval_status, availability_status, created_at`;
 
 router.get('/clothing', async (req, res) => {
@@ -91,7 +91,7 @@ router.post('/clothing', requireRole('DONOR'), async (req, res) => {
         created_at: new Date()
       };
       await conn.query(
-        `INSERT INTO clothing (cloth_id, donor_user_id, title, category, size, fit, \`condition\`,
+        `INSERT INTO clothing (cloth_id, donor_user_id, title, category, size, fit, "condition",
            description, image_url, approval_status, availability_status, review_remarks, created_at)
          VALUES (?, ?, ?, ?, ?, ?, 'GOOD', ?, ?, 'PENDING', 'UNAVAILABLE', '', ?)`,
         [row.cloth_id, row.donor_user_id, row.title, row.category, row.size, row.fit,

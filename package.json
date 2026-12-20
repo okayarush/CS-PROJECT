@@ -1,0 +1,16 @@
+{
+  "name": "revogue",
+  "private": true,
+  "description": "Revogue clothing redistribution platform: static frontend + Node.js/Express/PostgreSQL API",
+  "workspaces": [
+    "server"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "npm --workspace server start",
+    "db:setup": "npm --workspace server run db:setup",
+    "db:reset": "npm --workspace server run db:reset"
+  }
+}

@@ -7,8 +7,8 @@ async function start() {
     await pool.query('SELECT 1 FROM users LIMIT 1');
   } catch (err) {
     // Keep running so /backendsetup can show what is missing; API calls will fail until fixed.
-    console.warn(`[revogue] MySQL database "${config.db.database}" is not ready: ${err.message}`);
-    console.warn('[revogue] Start MySQL, check server/.env, then run: npm run db:setup');
+    console.warn(`[revogue] The database is not ready: ${err.message}`);
+    console.warn('[revogue] Check DATABASE_URL in server/.env, then run: npm run db:setup');
   }
 
   const server = app.listen(config.port, () => {

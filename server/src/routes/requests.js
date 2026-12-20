@@ -10,7 +10,7 @@ router.get('/recipient/requests', requireRole('RECIPIENT'), async (req, res) => 
   const rows = await db.query(
     `SELECT r.*,
             c.cloth_id AS c_cloth_id, c.title AS c_title, c.category AS c_category, c.size AS c_size,
-            c.fit AS c_fit, c.\`condition\` AS c_condition, c.description AS c_description,
+            c.fit AS c_fit, c."condition" AS c_condition, c.description AS c_description,
             c.image_url AS c_image_url, c.approval_status AS c_approval_status,
             c.availability_status AS c_availability_status, c.created_at AS c_created_at,
             d.dist_id AS d_dist_id, d.request_id AS d_request_id, d.handled_by_admin_id AS d_handled_by_admin_id,

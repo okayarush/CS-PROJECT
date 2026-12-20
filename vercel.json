@@ -9,6 +9,25 @@
       "source": "/github/",
       "destination": "https://github.com/okayarush/CS-PROJECT",
       "permanent": false
+    },
+    {
+      "source": "/server/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/api/index.js",
+      "destination": "/",
+      "permanent": false
     }
-  ]
+  ],
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" }
+  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "js/seed-data.js",
+      "maxDuration": 30
+    }
+  }
 }

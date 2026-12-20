@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Revogue — Node.js &amp; MySQL Integration Architecture</title>
-  <meta name="description" content="How Revogue transitions cleanly from localStorage demo mode to a Node.js, Express, and MySQL backend with zero UI rewrites." />
+  <title>Revogue — Node.js &amp; PostgreSQL Integration Architecture</title>
+  <meta name="description" content="How Revogue transitions cleanly from localStorage demo mode to a Node.js, Express, and PostgreSQL backend with zero UI rewrites." />
   <meta name="theme-color" content="#1B3A2F" />
 
 
@@ -48,10 +48,10 @@
         <div class="nodejs-hero__card">
           <div>
             <h1 class="nodejs-hero__title">
-              Scaling Revogue with <em>Node.js &amp; MySQL.</em>
+              Scaling Revogue with <em>Node.js &amp; PostgreSQL.</em>
             </h1>
             <p class="nodejs-hero__sub">
-              Our frontend already isolates every data operation behind a single API adapter (<code>js/api-client.js</code>). When we connect our Node.js + Express + MySQL backend, zero dashboard views or UI workflows need to be rewritten.
+              Our frontend already isolates every data operation behind a single API adapter (<code>js/api-client.js</code>). When we connect our Node.js + Express + PostgreSQL backend, zero dashboard views or UI workflows need to be rewritten.
             </p>
             <div class="nodejs-metrics">
               <div class="nodejs-metric">
@@ -64,7 +64,7 @@
               </div>
               <div class="nodejs-metric">
                 <strong class="tnum">5 Tables</strong>
-                <span>MySQL 8 relational schema</span>
+                <span>PostgreSQL relational schema</span>
               </div>
             </div>
           </div>
@@ -98,7 +98,7 @@ Revogue.Config = {
             </div>
             <div class="arch-toggle" role="group" aria-label="Architecture Mode Toggle">
               <button type="button" class="arch-toggle__btn is-active" data-arch-mode="demo">Today: Demo Mode</button>
-              <button type="button" class="arch-toggle__btn" data-arch-mode="node">Future: Node.js + MySQL</button>
+              <button type="button" class="arch-toggle__btn" data-arch-mode="node">Future: Node.js + PostgreSQL</button>
             </div>
           </div>
 
@@ -120,8 +120,8 @@ Revogue.Config = {
             </div>
             <div class="arch-node is-dim" data-node="node">
               <span class="arch-node__tag">3B · Future Backend</span>
-              <h3>Node.js + Express + MySQL</h3>
-              <p>JWT auth, Multer photo uploads, server-side RBAC, and transactional MySQL 8 persistence.</p>
+              <h3>Node.js + Express + PostgreSQL</h3>
+              <p>JWT auth, Multer photo uploads, server-side RBAC, and transactional PostgreSQL persistence.</p>
             </div>
           </div>
 
@@ -137,7 +137,7 @@ Revogue.Config = {
           <div class="section-header" style="margin-bottom:1.25rem;">
             <div>
               <h2 class="section-header__title">End-to-End Request &amp; SQL Trace</h2>
-              <p class="section-header__sub">Select a workflow step to inspect the exact HTTP request, Express middleware, and MySQL query.</p>
+              <p class="section-header__sub">Select a workflow step to inspect the exact HTTP request, Express middleware, and PostgreSQL query.</p>
             </div>
           </div>
 
@@ -201,12 +201,12 @@ Revogue.Config = {
       </div>
     </section>
 
-    <!-- Conceptual ER vs MySQL Implementation -->
+    <!-- Conceptual ER vs PostgreSQL Implementation -->
     <section id="database" class="landing-section">
       <div class="container">
         <div class="section-header" data-scroll-reveal="slide-right">
           <div>
-            <h2 class="section-header__title">Database Design: Conceptual ER vs. MySQL</h2>
+            <h2 class="section-header__title">Database Design: Conceptual ER vs. PostgreSQL</h2>
             <p class="section-header__sub">Preserving the academic 6-entity ER model while implementing the normalized 5-table handoff schema.</p>
           </div>
         </div>
@@ -226,7 +226,7 @@ Revogue.Config = {
           </div>
 
           <div class="panel" data-scroll-reveal="curtain">
-            <h3>MySQL 8 Implementation (5 Tables)</h3>
+            <h3>PostgreSQL Implementation (5 Tables)</h3>
             <p class="form-hint" style="margin-top:0.25rem;">Normalized relational tables for the Node.js backend.</p>
             <div class="schema-list">
               <div class="schema-item"><strong>users</strong> — <code>user_id (PK)</code>, name, email (UNIQUE), password_hash, phone, address, role (DONOR / RECIPIENT / ADMIN), recipient_type</div>
@@ -251,8 +251,8 @@ Revogue.Config = {
 ├── server.js               <span class="tok-muted"># Express app bootstrap &amp; static frontend</span>
 ├── .env                    <span class="tok-muted"># DB_HOST, DB_USER, DB_PASS, JWT_SECRET</span>
 ├── db/
-│   ├── pool.js             <span class="tok-muted"># mysql2/promise connection pool</span>
-│   └── schema.sql          <span class="tok-muted"># 5-table MySQL DDL + foreign keys</span>
+│   ├── pool.js             <span class="tok-muted"># node-postgres (pg) connection pool</span>
+│   └── schema.sql          <span class="tok-muted"># 5-table PostgreSQL DDL + foreign keys</span>
 ├── middleware/
 │   ├── auth.js             <span class="tok-muted"># verifyJWT + requireRole('ADMIN'|'DONOR'|'RECIPIENT')</span>
 │   └── upload.js           <span class="tok-muted"># Multer disk/S3 upload + image type filter</span>
@@ -267,12 +267,12 @@ Revogue.Config = {
 
           <div class="panel" data-scroll-reveal="curtain">
             <h3>3-Step Production Cutover</h3>
-            <p class="form-hint" style="margin-top:0.25rem;">How we switch from Demo Mode to live Node.js + MySQL.</p>
+            <p class="form-hint" style="margin-top:0.25rem;">How we switch from Demo Mode to live Node.js + PostgreSQL.</p>
             <div class="cutover-steps">
               <div class="cutover-step">
                 <span class="cutover-step__num">1</span>
                 <div>
-                  <strong style="font-size:var(--text-sm); color:var(--color-forest);">Initialize MySQL 8 Schema</strong>
+                  <strong style="font-size:var(--text-sm); color:var(--color-forest);">Initialize PostgreSQL Schema</strong>
                   <p class="form-hint">Create the 5 tables with foreign keys, unique email/request constraints, and status enums.</p>
                 </div>
               </div>
@@ -287,7 +287,7 @@ Revogue.Config = {
                 <span class="cutover-step__num">3</span>
                 <div>
                   <strong style="font-size:var(--text-sm); color:var(--color-forest);">Flip <code>USE_MOCK_API = false</code></strong>
-                  <p class="form-hint">Change one boolean in <code>js/config.js</code>. Every dashboard, modal, and workflow immediately runs against MySQL.</p>
+                  <p class="form-hint">Change one boolean in <code>js/config.js</code>. Every dashboard, modal, and workflow immediately runs against PostgreSQL.</p>
                 </div>
               </div>
             </div>
@@ -303,7 +303,7 @@ Revogue.Config = {
         <div>
           <span id="nodejs-footer-logo"></span>
           <p class="footer-tagline">
-            Modular frontend architecture engineered for a seamless transition to Node.js, Express, and MySQL.
+            Modular frontend architecture engineered for a seamless transition to Node.js, Express, and PostgreSQL.
           </p>
         </div>
         <div class="footer-col">
@@ -329,7 +329,7 @@ Revogue.Config = {
           <ul>
             <li><span>Frontend: HTML, CSS, Vanilla JS</span></li>
             <li><span>Backend: Node.js + Express</span></li>
-            <li><span>Database: MySQL 8</span></li>
+            <li><span>Database: PostgreSQL (Neon)</span></li>
           </ul>
         </div>
       </div>
@@ -344,7 +344,7 @@ Revogue.Config = {
             </div>
             <div class="credit-card__role">Project Lead &amp; Systems Architect</div>
             <p class="credit-card__desc">
-              Conceived Revogue and architected the full platform—role-based access control, core data &amp; state engine, backend-ready API layer, Node.js/MySQL integration plan, and visual design system.
+              Conceived Revogue and architected the full platform—role-based access control, core data &amp; state engine, backend-ready API layer, Node.js backend integration plan, and visual design system.
             </p>
             <div class="credit-tags">
               <span class="credit-tag">System Architecture</span>

@@ -454,15 +454,15 @@
 
 .form-input::placeholder,
 .form-textarea::placeholder {
-  color: var(--color-ink-subtle);
+  color: var(--color-ink-muted); /* ink-subtle was 3.8:1, below the 4.5:1 text minimum */
 }
 
 .form-input:focus,
 .form-select:focus,
 .form-textarea:focus {
-  outline: none;
   border-color: var(--color-forest);
-  box-shadow: 0 0 0 3px rgba(27, 58, 47, 0.11);
+  outline: 1px solid var(--color-forest);
+  outline-offset: 0;
 }
 
 .form-input.is-invalid,
@@ -603,7 +603,8 @@
 
 .sample-picker__thumb.is-selected {
   border-color: var(--color-forest);
-  box-shadow: 0 0 0 2px rgba(27, 58, 47, 0.16);
+  outline: 2px solid var(--color-forest);
+  outline-offset: 2px;
 }
 
 .sample-picker__thumb img {
@@ -784,7 +785,7 @@
   right: 0;
   bottom: 0;
   height: 2.5px;
-  background: rgba(247, 244, 235, 0.45);
+  background: rgba(241, 245, 239, 0.45);
   transform-origin: left;
   animation: toastProgress 3.4s linear forwards;
 }

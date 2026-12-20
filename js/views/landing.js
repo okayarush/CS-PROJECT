@@ -121,7 +121,7 @@
     const dashboardRoute = session ? Router.getHomeRouteForRole(session.role) : '#/login';
     const donateRoute = session && session.role === 'DONOR' ? '#/donor/add' : '#/register';
     const browseRoute = session && session.role === 'RECIPIENT' ? '#/recipient/marketplace' : '#featured-clothing';
-    const ribbonItems = [...RIBBON_PHRASES, ...RIBBON_PHRASES];
+    const ribbonItems = RIBBON_PHRASES;
 
     app.innerHTML = `
       <header class="site-header">
@@ -292,7 +292,7 @@
           </div>
         </section>
 
-        <div class="editorial-ribbon" aria-hidden="true">
+        <div class="editorial-ribbon">
           <div class="editorial-ribbon__track">
             ${ribbonItems
               .map(

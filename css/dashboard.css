@@ -312,9 +312,9 @@
 }
 
 .search-input:focus {
-  outline: none;
   border-color: var(--color-forest);
-  box-shadow: 0 0 0 3px rgba(27, 58, 47, 0.1);
+  outline: 1px solid var(--color-forest);
+  outline-offset: 0;
 }
 
 .chip-row {
@@ -394,7 +394,7 @@
 }
 
 .data-table tbody tr:hover {
-  background-color: rgba(239, 235, 224, 0.45);
+  background-color: rgba(227, 234, 224, 0.45);
 }
 
 .table-item-cell {

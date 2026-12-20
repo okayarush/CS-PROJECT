@@ -1,30 +1,33 @@
 /* ==========================================================================
    Revogue Design System Tokens
-   Visual Authority: Design Moodboard (#1B3A2F, #F7F4EB, #C56A4A, #A8B89A)
+   Palette: Forest #1B3A2F, Terracotta #C56A4A, Sage #A8B89A.
+   Neutrals are mixed from Sage and Forest (a cool garden mist), not warm cream.
    ========================================================================== */
+
+@import url("fonts.css");
 
 :root {
   /* Brand Palette */
   --color-forest: #1B3A2F;
   --color-forest-hover: #142D24;
   --color-forest-deep: #10241D;
-  --color-ivory: #F7F4EB;
-  --color-surface: #FCFBF7;
-  --color-linen: #EFEBE0;
-  --color-linen-deep: #E5DFD0;
+  --color-ivory: #EEF2EC;      /* page background: sage mist */
+  --color-surface: #F9FBF8;
+  --color-linen: #E3EAE0;
+  --color-linen-deep: #D5DED1;
   --color-terracotta: #C56A4A;
   --color-terracotta-hover: #AE5739;
   --color-terracotta-soft: #F6E6DF;
   --color-sage: #A8B89A;
   --color-sage-soft: #E6EDE1;
-  --color-sage-tint: #EFF3EB;
+  --color-sage-tint: #E8EFE3;
 
   /* Ink & Text Hierarchy (tinted from Forest Green, never neutral gray) */
   --color-ink: #162B23;
   --color-ink-secondary: #3E5247;
   --color-ink-muted: #586B60;
   --color-ink-subtle: #73857A;
-  --color-on-forest: #F7F4EB;
+  --color-on-forest: #F1F5EF;
   --color-on-forest-muted: #C8D4CC;
 
   /* Hairlines & Borders */
@@ -43,12 +46,12 @@
   --status-reserved-ink: #924127;
   --status-distributed-bg: #D3E4DC;
   --status-distributed-ink: #1B3A2F;
-  --status-cancelled-bg: #E7E3D9;
+  --status-cancelled-bg: #E1E7DF;
   --status-cancelled-ink: #536159;
 
   /* Typography */
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Fluid Type Scale */
   --text-xs: 0.75rem;      /* 12px */

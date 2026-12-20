@@ -134,6 +134,7 @@
     },
 
     getSession,
+    setSession,
 
     login(email, password) {
       const state = loadState();

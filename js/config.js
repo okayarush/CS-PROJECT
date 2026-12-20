@@ -7,10 +7,28 @@
 
   const Revogue = (global.Revogue = global.Revogue || {});
 
+  /*
+   * Live mode is on when either:
+   *  - the Node.js server serves this page (js/backend-flag.js sets REVOGUE_BACKEND), or
+   *  - /backendsetup saved a backend URL in this browser (e.g. app on Live Server :5500,
+   *    API on :3000).
+   * Otherwise Revogue runs in demo mode on localStorage.
+   */
+  const BACKEND_URL_KEY = 'revogue_backend_url';
+  let savedBackendUrl = null;
+  try {
+    savedBackendUrl = global.localStorage.getItem(BACKEND_URL_KEY);
+  } catch (e) {
+    savedBackendUrl = null;
+  }
+  const servedByBackend = Boolean(global.REVOGUE_BACKEND);
+
   Revogue.Config = {
     APP_NAME: 'Revogue',
-    USE_MOCK_API: true, // Clearly toggles Demo localStorage mode vs. REST backend
-    API_BASE_URL: '/api',
+    USE_MOCK_API: !(servedByBackend || savedBackendUrl),
+    API_BASE_URL: !servedByBackend && savedBackendUrl ? `${savedBackendUrl.replace(/\/+$/, '')}/api` : '/api',
+    BACKEND_URL_KEY,
+    SERVED_BY_BACKEND: servedByBackend,
     STORAGE_KEY: 'revogue_frontend_state_v2',
     SESSION_KEY: 'revogue_frontend_session_v2',
     SAVED_KEY: 'revogue_frontend_saved_v2',

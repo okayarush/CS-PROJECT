@@ -45,7 +45,7 @@
       selector: '.hero-title',
       title: 'Editorial Hero Headline',
       category: 'Typography & Motion',
-      summary: 'Playfair Display headline with italicized accent ("second life.") and staggered entrance.',
+      summary: 'Upright Playfair Display headline with a terracotta accent ("second life.") and staggered entrance.',
       howItWorks: 'Uses fluid clamp() sizing (--text-hero) in tokens.css so it scales smoothly from mobile to 4K. Each child of .hero-copy animates in with revogueFadeIn and 70ms stagger delays.',
       files: ['css/tokens.css -> --text-hero', 'css/landing.css -> .hero-copy > *'],
       code: `--text-hero: clamp(2.5rem, 4.6vw, 4.1rem);\n.hero-copy > *:nth-child(2) { animation-delay: 70ms; }`,
@@ -131,13 +131,13 @@
     {
       id: 'editorial-ribbon',
       selector: '.editorial-ribbon',
-      title: 'Sustainability Marquee Ribbon',
-      category: 'Scroll & Motion',
-      summary: 'Continuous horizontal editorial band that pauses on hover.',
-      howItWorks: 'Renders RIBBON_PHRASES twice in a flex track and animates translateX(0 -> -50%) over 34s linearly for a seamless loop. Hovering sets animation-play-state: paused.',
+      title: 'Sustainability Ribbon',
+      category: 'Layout',
+      summary: 'Static editorial band that shows every sustainability phrase at once.',
+      howItWorks: 'Renders RIBBON_PHRASES once in a wrapping flex row (flex-wrap: wrap; justify-content: center), so all phrases stay readable on any screen width without motion.',
       files: ['js/views/landing.js -> RIBBON_PHRASES', 'css/landing.css -> .editorial-ribbon'],
-      code: `@keyframes ribbonMarquee {\n  from { transform: translateX(0); }\n  to { transform: translateX(-50%); }\n}`,
-      vivaAnswer: 'Duplicating the phrase array lets translateX(-50%) loop seamlessly with zero JavaScript timers.'
+      code: `.editorial-ribbon__track {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: center;\n}`,
+      vivaAnswer: 'We replaced the auto-scrolling marquee with a static band: readers see every phrase at their own pace, and nothing moves that does not need to.'
     },
     {
       id: 'about-media',

@@ -2,3 +2,6 @@
 .agent/
 .impeccable/
 .DS_Store
+server/node_modules/
+server/.env
+server/uploads/

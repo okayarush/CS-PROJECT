@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revogue — Connect the Live Backend</title>
+  <meta name="description" content="Step-by-step guide to running Revogue's Node.js, Express and MySQL backend locally, with live checks that confirm each part is connected." />
+  <meta name="theme-color" content="#1B3A2F" />
+
+
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/landing.css" />
+  <link rel="stylesheet" href="../css/nodejs.css" />
+  <link rel="stylesheet" href="../css/backendsetup.css" />
+
+  <script src="../js/backend-flag.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/icons.js" defer></script>
+  <script src="../js/backendsetup-page.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-nav">
+      <a href="../index.html" id="setup-brand-link" aria-label="Revogue Home"></a>
+
+      <nav class="site-nav__links" aria-label="Setup guide sections">
+        <a href="#status" class="site-nav__link">Status</a>
+        <a href="#steps" class="site-nav__link">Steps</a>
+        <a href="#troubleshooting" class="site-nav__link">Troubleshooting</a>
+        <a href="../nodejs/" class="site-nav__link">Architecture</a>
+      </nav>
+
+      <div class="site-nav__actions">
+        <a href="../index.html" class="btn btn-primary">Open Revogue</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="view-enter">
+    <!-- Live status -->
+    <section id="status" class="setup-hero">
+      <div class="container setup-hero__grid">
+        <div class="setup-hero__intro">
+          <h1 class="nodejs-hero__title">Connect the <em>live backend.</em></h1>
+          <p class="nodejs-hero__sub">
+            Until a server is connected, Revogue keeps its data in your browser. Follow the steps below once.
+            This page checks the server and database as you go and turns live mode on when they're ready.
+          </p>
+          <p class="setup-hero__note" id="setup-context-note" hidden></p>
+        </div>
+
+        <div class="status-board" aria-labelledby="status-board-title">
+          <div class="status-board__head">
+            <h2 id="status-board-title">Connection status</h2>
+            <span class="status-board__stamp" id="status-stamp">Not checked yet</span>
+          </div>
+
+          <form class="address-field" id="address-form" novalidate>
+            <label class="form-label" for="backend-url">Backend address</label>
+            <div class="address-field__row">
+              <input class="form-input" id="backend-url" name="backend-url" type="url" inputmode="url"
+                     autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:3000" />
+              <button type="submit" class="btn btn-secondary" id="check-now-btn">Check now</button>
+            </div>
+            <p class="form-hint" id="address-hint">Where <code>npm start</code> runs the API. Port 3000 unless you changed <code>PORT</code>.</p>
+          </form>
+
+          <ul class="status-list">
+            <li class="status-row" data-check="server">
+              <span class="status-row__icon" aria-hidden="true"></span>
+              <div class="status-row__text">
+                <strong>API server</strong>
+                <span class="status-row__detail"></span>
+              </div>
+              <span class="status-pill"></span>
+            </li>
+            <li class="status-row" data-check="db">
+              <span class="status-row__icon" aria-hidden="true"></span>
+              <div class="status-row__text">
+                <strong>MySQL database</strong>
+                <span class="status-row__detail"></span>
+              </div>
+              <span class="status-pill"></span>
+            </li>
+            <li class="status-row" data-check="live">
+              <span class="status-row__icon" aria-hidden="true"></span>
+              <div class="status-row__text">
+                <strong>Live mode in this browser</strong>
+                <span class="status-row__detail"></span>
+              </div>
+              <span class="status-pill"></span>
+            </li>
+          </ul>
+
+          <div class="status-board__actions">
+            <button type="button" class="btn btn-primary" data-live-toggle></button>
+            <a href="../index.html" class="btn btn-ghost" id="open-app-link" hidden>Open Revogue</a>
+          </div>
+          <p class="sr-only" aria-live="polite" id="status-announcer"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Steps -->
+    <section id="steps" class="landing-section setup-section">
+      <div class="container setup-narrow">
+        <div class="section-header">
+          <div>
+            <h2 class="section-header__title">Setup, one step at a time</h2>
+            <p class="section-header__sub">Run the commands in a terminal from the project folder. Steps 4 to 7 tick themselves off when this page sees them working.</p>
+          </div>
+        </div>
+
+        <ol class="setup-steps">
+          <li class="setup-step">
+            <span class="setup-step__num">1</span>
+            <div class="setup-step__body">
+              <div class="setup-step__head">
+                <h3>Install Node.js and MySQL</h3>
+              </div>
+              <p>You need <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a> 20 or newer and <a href="https://dev.mysql.com/downloads/mysql/" target="_blank" rel="noopener">MySQL</a> 8 or newer. Make sure MySQL is running and that you know its root password. Check both are installed:</p>
+              <div class="code-wrap">
+                <pre class="code-box"><code>node -v
+mysql --version</code></pre>
+              </div>
+            </div>
+          </li>
+
+          <li class="setup-step">
+            <span class="setup-step__num">2</span>
+            <div class="setup-step__body">
+              <div class="setup-step__head">
+                <h3>Install the server's packages</h3>
+              </div>
+              <p>The backend lives in the <code>server/</code> folder. Install its packages once:</p>
+              <div class="code-wrap">
+                <pre class="code-box"><code>cd server
+npm install</code></pre>
+              </div>
+            </div>
+          </li>
+
+          <li class="setup-step">
+            <span class="setup-step__num">3</span>
+            <div class="setup-step__body">
+              <div class="setup-step__head">
+                <h3>Add your settings</h3>
+              </div>
+              <p>Copy the example settings file:</p>
+              <div class="code-wrap">
+                <pre class="code-box"><code>cp .env.example .env</code></pre>
+              </div>
+              <p>Open <code>server/.env</code> and fill in two values: your MySQL password, and a long random secret used to sign logins. This command prints a secret you can paste:</p>
+              <div class="code-wrap">
+                <pre class="code-box"><code>node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"</code></pre>
+              </div>
+              <div class="code-wrap">
+                <pre class="code-box"><code><span class="tok-muted"># server/.env</span>
+<span class="tok-terra">DB_PASSWORD</span>=<span class="tok-sage">your-mysql-root-password</span>
+<span class="tok-terra">JWT_SECRET</span>=<span class="tok-sage">paste-the-secret-here</span></code></pre>
+              </div>
+            </div>
+          </li>
+
+          <li class="setup-step" data-step-check="db">
+            <span class="setup-step__num">4</span>
+            <div class="setup-step__body">
+              <div class="setup-step__head">
+                <h3>Create the database</h3>
+                <span class="status-pill" data-step-pill></span>
+              </div>
+              <p>This creates the <code>revogue</code> database, its five tables and the demo accounts and listings. Running it again resets everything to the starting data.</p>
+              <div class="code-wrap">
+                <pre class="code-box"><code>npm run db:setup</code></pre>
+              </div>
+              <p class="form-hint">Expect: <code>Database "revogue" is ready: { users: 5, clothing: 8, requests: 4, distributions: 2 }</code></p>
+            </div>
+          </li>
+
+          <li class="setup-step" data-step-check="server">
+            <span class="setup-step__num">5</span>
+            <div class="setup-step__body">
+              <div class="setup-step__head">
+                <h3>Start the API server</h3>
+                <span class="status-pill" data-step-pill></span>
+              </div>
+              <p>Keep this terminal open while you use the app. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to stop the server.</p>
+              <div class="code-wrap">
+                <pre class="code-box"><code>npm start</code></pre>
+              </div>
+              <p class="form-hint">Expect: <code>[revogue] API ready on http://localhost:3000/api</code></p>
+            </div>
+          </li>
+
+          <li class="setup-step" data-step-check="live">
+            <span class="setup-step__num">6</span>
+            <div class="setup-step__body">
+              <div class="setup-step__head">
+                <h3>Turn on live mode</h3>
+                <span class="status-pill" data-step-pill></span>
+              </div>
+              <p>Open the project with Live Server (right-click <code>index.html</code> &rarr; <strong>Open with Live Server</strong>), come back to this page at <code>/backendsetup/</code> on the same address, and turn live mode on. The choice is saved in this browser only. Turning it off puts the app back on its demo data.</p>
+              <div class="setup-step__actions">
+                <button type="button" class="btn btn-primary btn-sm" data-live-toggle></button>
+              </div>
+            </div>
+          </li>
+
+          <li class="setup-step" data-step-check="login">
+            <span class="setup-step__num">7</span>
+            <div class="setup-step__body">
+              <div class="setup-step__head">
+                <h3>Test a real login</h3>
+                <span class="status-pill" data-step-pill></span>
+              </div>
+              <p>This signs in as the demo recipient, loads their requests from MySQL, then signs out. If it passes, the app can keep you logged in.</p>
+              <div class="setup-step__actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="login-test-btn">Run login test</button>
+                <span class="form-hint" id="login-test-result" aria-live="polite"></span>
+              </div>
+              <table class="accounts-table">
+                <caption>Demo accounts. Every password is <code>demo123</code>.</caption>
+                <thead>
+                  <tr><th scope="col">Role</th><th scope="col">Email</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Admin</td><td><code>admin@revogue.demo</code></td></tr>
+                  <tr><td>Donor</td><td><code>arush@revogue.demo</code></td></tr>
+                  <tr><td>Recipient</td><td><code>maya@revogue.demo</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Troubleshooting -->
+    <section id="troubleshooting" class="landing-section setup-section">
+      <div class="container setup-narrow">
+        <div class="section-header">
+          <div>
+            <h2 class="section-header__title">If something doesn't connect</h2>
+            <p class="section-header__sub">The status panel names the failing part. Find it here.</p>
+          </div>
+        </div>
+
+        <dl class="trouble-list">
+          <div class="trouble-item">
+            <dt>API server: no response</dt>
+            <dd>The server isn't running, or it's on another port. Run <code>npm start</code> in <code>server/</code> and leave that terminal open. If you set <code>PORT</code> in <code>.env</code>, change the backend address above to match.</dd>
+          </div>
+          <div class="trouble-item">
+            <dt>MySQL isn't running</dt>
+            <dd>Start the MySQL service (MySQL Workbench, System Settings on a Mac, or Services on Windows), then press <strong>Check now</strong>.</dd>
+          </div>
+          <div class="trouble-item">
+            <dt>MySQL refused the password</dt>
+            <dd>Fix <code>DB_USER</code> and <code>DB_PASSWORD</code> in <code>server/.env</code>, then restart the server with <kbd>Ctrl</kbd> + <kbd>C</kbd> and <code>npm start</code>.</dd>
+          </div>
+          <div class="trouble-item">
+            <dt>Database or tables missing</dt>
+            <dd>Run <code>npm run db:setup</code> in <code>server/</code>. No restart needed.</dd>
+          </div>
+          <div class="trouble-item">
+            <dt>Logged in, then logged out on the next click</dt>
+            <dd>The page and the backend address use different hosts, such as <code>127.0.0.1</code> for one and <code>localhost</code> for the other, so the browser doesn't send the login. Use the same host in both. The address field starts with this page's own host for that reason.</dd>
+          </div>
+          <div class="trouble-item">
+            <dt>The page reloads by itself after uploading a photo</dt>
+            <dd>Live Server reloads whenever a file changes, and the server saves photos inside <code>server/uploads/</code>. The project's <code>.vscode/settings.json</code> tells Live Server to ignore <code>server/</code>. If it still happens, stop and restart Live Server.</dd>
+          </div>
+          <div class="trouble-item">
+            <dt>The app says "Cannot reach the Revogue server"</dt>
+            <dd>The API server stopped while live mode was on. Start it again with <code>npm start</code>, or turn live mode off to go back to demo data.</dd>
+          </div>
+          <div class="trouble-item">
+            <dt>Port 3000 is already in use</dt>
+            <dd>Set <code>PORT=3001</code> in <code>server/.env</code>, restart the server, and change the backend address above to <code>:3001</code>.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <span id="setup-footer-logo"></span>
+          <p class="footer-tagline">
+            One frontend, two modes: demo data in the browser, or Node.js, Express and MySQL when the server is running.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>This guide</h4>
+          <ul>
+            <li><a href="#status">Connection status</a></li>
+            <li><a href="#steps">Setup steps</a></li>
+            <li><a href="#troubleshooting">Troubleshooting</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Application</h4>
+          <ul>
+            <li><a href="../index.html#/">Landing Page</a></li>
+            <li><a href="../index.html#/login">Log In</a></li>
+            <li><a href="../nodejs/">Backend Architecture</a></li>
+            <li><a href="../github/">GitHub Repository</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Stack</h4>
+          <ul>
+            <li><span>Frontend: HTML, CSS, Vanilla JS</span></li>
+            <li><span>Backend: Node.js + Express</span></li>
+            <li><span>Database: MySQL 8</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Revogue — Backend Setup Guide</span>
+        <span>For running Revogue on your own machine</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

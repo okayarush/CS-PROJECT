@@ -25,8 +25,8 @@
 }
 
 .nodejs-hero__title em {
-  font-style: italic;
-  font-weight: 500;
+  font-style: normal;
+  color: var(--color-terracotta-hover);
 }
 
 .nodejs-hero__sub {
@@ -63,7 +63,7 @@
 /* Warm Forest Code Block */
 .code-box {
   background: #132921;
-  color: #F7F4EB;
+  color: var(--color-on-forest);
   border-radius: var(--radius-md);
   padding: 1rem 1.15rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

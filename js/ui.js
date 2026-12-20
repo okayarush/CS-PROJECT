@@ -377,9 +377,13 @@
           confirmLabel: 'Reset Demo Data'
         });
         if (ok) {
-          Revogue.API.resetDemoData();
-          showToast('Demo data restored to initial state.', 'success');
-          Revogue.Router.renderCurrent();
+          try {
+            await Revogue.API.resetDemoData();
+            showToast('Demo data restored to initial state.', 'success');
+            Revogue.Router.renderCurrent();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
         }
       });
     }

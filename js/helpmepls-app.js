@@ -79,7 +79,7 @@
           border: 2.5px solid #C56A4A;
           background: rgba(197, 106, 74, 0.12);
           border-radius: 8px;
-          box-shadow: 0 0 0 2px rgba(247, 244, 235, 0.9);
+          outline: 2px solid rgba(241, 245, 239, 0.9);
           transition: top 70ms ease, left 70ms ease, width 70ms ease, height 70ms ease, opacity 120ms ease;
           opacity: 0;
         }
@@ -88,8 +88,8 @@
           left: 0;
           top: -26px;
           background: #1B3A2F;
-          color: #F7F4EB;
-          font-family: Inter, sans-serif;
+          color: #F1F5EF;
+          font-family: 'Hanken Grotesk', sans-serif;
           font-size: 11px;
           font-weight: 600;
           padding: 3px 9px;

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revogue — The PostgreSQL Database</title>
+  <meta name="description" content="The live PostgreSQL tables behind Revogue: columns, keys, constraints and the stored rows, with personal data masked." />
+  <meta name="theme-color" content="#1B3A2F" />
+
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/landing.css" />
+  <link rel="stylesheet" href="../css/nodejs.css" />
+  <link rel="stylesheet" href="../css/backend.css" />
+  <link rel="stylesheet" href="../css/database.css" />
+
+  <script src="../js/backend-flag.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/icons.js" defer></script>
+  <script src="../js/database-page.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-nav">
+      <a href="../index.html" id="db-brand-link" aria-label="Revogue Home"></a>
+      <nav class="site-nav__links" aria-label="Related pages">
+        <a href="../backend/" class="site-nav__link">How It Works</a>
+        <a href="../nodejs/" class="site-nav__link">Architecture</a>
+        <a href="../backendsetup/" class="site-nav__link">Setup Guide</a>
+      </nav>
+      <div class="site-nav__actions">
+        <a href="../index.html" class="btn btn-primary">Open Revogue</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="view-enter">
+    <section class="doc-hero">
+      <div class="container">
+        <h1 class="nodejs-hero__title">What's stored in the <em>database.</em></h1>
+        <p class="doc-hero__lede">
+          Revogue keeps everything in five PostgreSQL tables on Neon. This page reads them live through
+          the Node.js API and shows each table's columns, keys, rules and rows. Names, emails, phones,
+          addresses and password hashes are masked before they leave the server.
+        </p>
+        <p class="live-chip" id="db-chip" data-state="checking">
+          <span class="live-chip__dot" aria-hidden="true"></span>
+          <span id="db-chip-text">Reading the database&hellip;</span>
+        </p>
+        <div class="db-jump" id="db-jump" role="group" aria-label="Jump to a table" hidden></div>
+      </div>
+    </section>
+
+    <div class="container db-body">
+      <section class="doc-section" id="db-relations" hidden>
+        <h2>How the tables connect</h2>
+        <ul class="doc-list db-relations">
+          <li><code>clothing.donor_user_id</code> &rarr; <code>users.user_id</code>: who donated the garment.</li>
+          <li><code>requests.recipient_user_id</code> &rarr; <code>users.user_id</code> and <code>requests.cloth_id</code> &rarr; <code>clothing.cloth_id</code>: who asked for what.</li>
+          <li><code>distributions.request_id</code> &rarr; <code>requests.request_id</code>: one handover per request (<code>UNIQUE</code>).</li>
+          <li><code>admins.user_id</code> &rarr; <code>users.user_id</code>; admins review listings and requests and run handovers.</li>
+        </ul>
+        <p class="doc-note">The table definitions are written in <code>server/sql/schema.sql</code>.</p>
+      </section>
+
+      <div id="db-tables"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© 2026 Revogue — Database overview</span>
+        <span><a href="../backend/">How the backend works</a> · <a href="../nodejs/">Architecture</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

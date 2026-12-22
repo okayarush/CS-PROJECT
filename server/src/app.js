@@ -61,6 +61,7 @@ api.use(require('./routes/clothing'));
 api.use(require('./routes/requests'));
 api.use(require('./routes/distributions'));
 api.use(require('./routes/admin'));
+api.use(require('./routes/database'));
 api.use((req, res, next) => next(notFound(`No API route for ${req.method} ${req.originalUrl}`)));
 api.use(errorHandler);
 

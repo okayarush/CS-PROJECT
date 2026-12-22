@@ -1,0 +1,27 @@
+/* Revogue /database: live table viewer */
+.db-body { padding-bottom: var(--space-20); max-width: 1200px; }
+.db-jump { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+.db-jump a {
+  padding: 0.4rem 0.85rem; border-radius: var(--radius-pill);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  color: var(--color-forest); font-size: var(--text-sm); font-weight: 600; text-decoration: none;
+}
+.db-jump a:hover { background: var(--color-sage-tint); }
+.db-jump small { color: var(--color-ink-muted); font-weight: 500; margin-left: 0.3rem; }
+.db-jump[hidden], #db-relations[hidden] { display: none; }
+
+.db-table { padding-top: var(--space-10); margin-top: var(--space-10); border-top: 1px solid var(--color-border); scroll-margin-top: 88px; }
+.db-table__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem var(--space-4); }
+.db-table__head h2 { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: var(--text-xl); color: var(--color-forest); }
+.db-table__count { color: var(--color-ink-muted); font-size: var(--text-sm); }
+.db-table h3 { font-family: var(--font-sans); font-size: var(--text-base); font-weight: 700; color: var(--color-ink); margin: var(--space-6) 0 var(--space-2); }
+.db-table .doc-table-wrap { border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.db-table .doc-table td, .db-table .doc-table th { padding: 0.55rem 0.8rem; white-space: nowrap; }
+.db-table .doc-table td { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.78rem; }
+.db-table .db-cols td:last-child { white-space: normal; }
+.key-tag { display: inline-block; padding: 0.05rem 0.45rem; border-radius: var(--radius-pill); font-family: var(--font-sans); font-size: 0.7rem; font-weight: 700; background: var(--color-forest); color: var(--color-on-forest); margin-left: 0.35rem; }
+.key-tag--fk { background: var(--status-reserved-bg); color: var(--status-reserved-ink); }
+.db-rules { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+.db-rules li { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.78rem; color: var(--color-ink-secondary); overflow-wrap: anywhere; }
+.db-empty { color: var(--color-ink-muted); font-size: var(--text-sm); padding: var(--space-4); }
+.db-null { color: var(--color-ink-muted); font-style: normal; }

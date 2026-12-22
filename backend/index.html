@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revogue — How the Node.js Backend Works</title>
+  <meta name="description" content="How Revogue's Node.js, Express and PostgreSQL backend is built: request flow, logins, transactions, business rules, endpoints and deployment, with excerpts from the real code." />
+  <meta name="theme-color" content="#1B3A2F" />
+
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/landing.css" />
+  <link rel="stylesheet" href="../css/nodejs.css" />
+  <link rel="stylesheet" href="../css/backend.css" />
+
+  <script src="../js/backend-flag.js" defer></script>
+  <script src="../js/config.js" defer></script>
+  <script src="../js/icons.js" defer></script>
+  <script src="../js/backend-page.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-nav">
+      <a href="../index.html" id="backend-brand-link" aria-label="Revogue Home"></a>
+      <nav class="site-nav__links" aria-label="Related pages">
+        <a href="#overview" class="site-nav__link">How it works</a>
+        <a href="#api" class="site-nav__link">Endpoints</a>
+        <a href="../database/" class="site-nav__link">Database</a>
+        <a href="../nodejs/" class="site-nav__link">Architecture</a>
+        <a href="../backendsetup/" class="site-nav__link">Setup Guide</a>
+      </nav>
+      <div class="site-nav__actions">
+        <a href="../index.html" class="btn btn-primary">Open Revogue</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="view-enter">
+    <section class="doc-hero">
+      <div class="container">
+        <h1 class="nodejs-hero__title">How the <em>Node.js backend</em> works.</h1>
+        <p class="doc-hero__lede">
+          Revogue's server is a Node.js and Express application that stores everything in PostgreSQL.
+          Every screen of the app talks to it through one REST API. This page follows a request from
+          the browser to the database and back, using the real code from <code>server/</code>.
+        </p>
+        <p class="live-chip" id="live-chip" data-state="checking">
+          <span class="live-chip__dot" aria-hidden="true"></span>
+          <span id="live-chip-text">Checking the live API&hellip;</span>
+        </p>
+      </div>
+    </section>
+
+    <div class="container doc-layout">
+      <nav class="doc-toc" aria-label="On this page">
+        <p class="doc-toc__title">On this page</p>
+        <ol>
+<li><a href="#overview" data-toc-link="overview">The big picture</a></li>
+<li><a href="#stack" data-toc-link="stack">Packages</a></li>
+<li><a href="#files" data-toc-link="files">Where the code lives</a></li>
+<li><a href="#walkthrough" data-toc-link="walkthrough">Walkthrough: listing a garment</a></li>
+<li><a href="#auth" data-toc-link="auth">Logins and roles</a></li>
+<li><a href="#database" data-toc-link="database">Talking to PostgreSQL</a></li>
+<li><a href="#rules" data-toc-link="rules">Rules the server enforces</a></li>
+<li><a href="#api" data-toc-link="api">All endpoints</a></li>
+<li><a href="#modes" data-toc-link="modes">Demo mode and live mode</a></li>
+<li><a href="#deploy" data-toc-link="deploy">Running it</a></li>
+<li><a href="#security" data-toc-link="security">Security</a></li>
+        </ol>
+      </nav>
+
+      <div class="doc-content">
+        <section id="overview" class="doc-section">
+          <h2>The big picture</h2>
+          <p>A request passes through six layers. Each has one job, so you can explain or change one without touching the others.</p>
+          <ol class="flow-list">
+            <li class="flow-step">
+              <span class="flow-step__num">1</span>
+              <div class="flow-step__body">
+                <div class="flow-step__head"><h3>Browser view</h3><code class="flow-step__file">js/views/donor.js</code></div>
+                <p>A dashboard screen calls <code>Revogue.API.clothing.createListing(...)</code>. Views never talk to storage or SQL directly.</p>
+              </div>
+            </li>
+            <li class="flow-step">
+              <span class="flow-step__num">2</span>
+              <div class="flow-step__body">
+                <div class="flow-step__head"><h3>API client</h3><code class="flow-step__file">js/api-client.js</code></div>
+                <p>Turns the call into <code>fetch('/api/clothing')</code> with a JSON body, and sends the login cookie along (<code>credentials: 'include'</code>).</p>
+              </div>
+            </li>
+            <li class="flow-step">
+              <span class="flow-step__num">3</span>
+              <div class="flow-step__body">
+                <div class="flow-step__head"><h3>Vercel routing</h3><code class="flow-step__file">vercel.json</code></div>
+                <p>On the live site, every <code>/api/*</code> request is rewritten to one serverless function, <code>api/index.js</code>, which simply exports the Express app.</p>
+              </div>
+            </li>
+            <li class="flow-step">
+              <span class="flow-step__num">4</span>
+              <div class="flow-step__body">
+                <div class="flow-step__head"><h3>Express app</h3><code class="flow-step__file">server/src/app.js</code></div>
+                <p>Parses JSON, reads cookies, and decodes the login token into <code>req.user</code> before any route runs.</p>
+              </div>
+            </li>
+            <li class="flow-step">
+              <span class="flow-step__num">5</span>
+              <div class="flow-step__body">
+                <div class="flow-step__head"><h3>Route + rules</h3><code class="flow-step__file">server/src/routes/clothing.js</code></div>
+                <p><code>requireRole('DONOR')</code> checks who is asking, then the handler validates the input and applies Revogue's rules.</p>
+              </div>
+            </li>
+            <li class="flow-step">
+              <span class="flow-step__num">6</span>
+              <div class="flow-step__body">
+                <div class="flow-step__head"><h3>PostgreSQL + Blob</h3><code class="flow-step__file">server/src/db.js · images.js</code></div>
+                <p>The data is written to Neon PostgreSQL in one transaction; the photo goes to Vercel Blob. The saved row comes back as JSON.</p>
+              </div>
+            </li>
+          </ol>
+          <p class="doc-note">The same Express app also runs on your laptop with <code>npm start</code>. There, <code>server/src/index.js</code> calls <code>app.listen(3000)</code> instead of Vercel invoking it.</p>
+        </section>
+
+        <section id="stack" class="doc-section">
+          <h2>Packages</h2>
+          <p>Seven npm packages do all the work. There is no framework beyond Express and no ORM: the SQL is written by hand, so you can read exactly what runs.</p>
+          <table class="doc-table">
+            <thead><tr><th scope="col">Package</th><th scope="col">What it does here</th></tr></thead>
+            <tbody>
+<tr><th scope="row"><code>Node.js 20+</code></th><td>JavaScript runtime the server runs on, locally and in Vercel's functions.</td></tr>
+<tr><th scope="row"><code>express 5</code></th><td>Web framework: routing, middleware, JSON responses. Version 5 forwards errors thrown in <code>async</code> handlers automatically.</td></tr>
+<tr><th scope="row"><code>pg</code></th><td>node-postgres: connection pool, parameterized queries, transactions.</td></tr>
+<tr><th scope="row"><code>bcryptjs</code></th><td>Hashes passwords (cost 10) so the database never stores them in readable form.</td></tr>
+<tr><th scope="row"><code>jsonwebtoken</code></th><td>Signs and verifies the login token (JWT) kept in a cookie.</td></tr>
+<tr><th scope="row"><code>cookie-parser</code></th><td>Reads the login cookie from each request.</td></tr>
+<tr><th scope="row"><code>@vercel/blob</code></th><td>Stores uploaded garment photos when deployed; serverless functions can't keep files on disk.</td></tr>
+<tr><th scope="row"><code>dotenv</code></th><td>Loads <code>server/.env</code> (database URL, secret) when running locally.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="files" class="doc-section">
+          <h2>Where the code lives</h2>
+          <p>Routes are grouped by what they manage. Shared pieces (database, logins, errors) sit next to them in <code>src/</code>.</p>
+          <figure class="code-figure"><pre class="code-box"><code>api/
+└── index.js              # Vercel entry: module.exports = require(&#x27;../server/src/app&#x27;)
+server/
+├── package.json          # dependencies + npm start / db:setup / db:reset
+├── sql/schema.sql        # 5 tables with keys, foreign keys and CHECK rules
+├── scripts/setup-db.js   # creates tables + demo data (db:setup), or wipes them (db:reset)
+└── src/
+    ├── index.js          # local server: app.listen(3000)
+    ├── app.js            # Express app: CORS, JSON, cookies, routes, static files
+    ├── config.js         # reads environment variables
+    ├── db.js             # pg pool, query(), withTransaction(), nextId()
+    ├── auth.js           # JWT cookie, readSession, requireRole
+    ├── errors.js         # HttpError + the JSON error handler
+    ├── images.js         # photo storage: Vercel Blob or uploads/ folder
+    ├── seed.js           # loads js/seed-data.js, hashes passwords
+    └── routes/
+        ├── auth.js           # register, login, logout, profile
+        ├── clothing.js       # marketplace, donor listings, review, stats
+        ├── requests.js       # recipient requests, cancel, admin review
+        ├── distributions.js  # schedule + status of handovers
+        └── admin.js          # dashboard overview, demo reset</code></pre></figure>
+        </section>
+
+        <section id="walkthrough" class="doc-section">
+          <h2>Walkthrough: a donor lists a garment</h2>
+          <p>Follow one real action through the code.</p>
+          <ol class="walk-list">
+            <li class="walk-step">
+              <span class="flow-step__num">1</span>
+              <div class="walk-step__body">
+                <h3>The view calls the API client</h3>
+                <p>The donor form collects the fields and a photo (shrunk in the browser to at most 860px JPEG), then calls the client. The same call works in demo mode, where it runs against browser storage instead.</p>
+                <figure class="code-figure"><figcaption class="code-file">js/views/donor.js (simplified)</figcaption><pre class="code-box"><code>await Revogue.API.clothing.createListing({
+  title, category, size, fit, condition: &#x27;GOOD&#x27;,
+  description, image_url: photoDataUrl
+});</code></pre></figure>
+              </div>
+            </li>
+            <li class="walk-step">
+              <span class="flow-step__num">2</span>
+              <div class="walk-step__body">
+                <h3>Express checks who is asking</h3>
+                <p><code>requireRole('DONOR')</code> runs before the handler. No valid cookie gives <strong>401</strong>; a recipient or admin gives <strong>403</strong>.</p>
+                <figure class="code-figure"><figcaption class="code-file">server/src/routes/clothing.js</figcaption><pre class="code-box"><code>router.post(&#x27;/clothing&#x27;, requireRole(&#x27;DONOR&#x27;), async (req, res) =&gt; {
+  const body = req.body || {};
+  if (body.condition !== &#x27;GOOD&#x27;) {
+    throw badRequest(&#x27;Only clothing in GOOD condition can be submitted to Revogue.&#x27;);
+  }</code></pre></figure>
+              </div>
+            </li>
+            <li class="walk-step">
+              <span class="flow-step__num">3</span>
+              <div class="walk-step__body">
+                <h3>The listing is saved in one transaction</h3>
+                <p>A new ID (<code>CL-109</code>, <code>CL-110</code>, …) is picked, the photo is stored, and the row is inserted as <strong>PENDING</strong> and <strong>UNAVAILABLE</strong>, whatever the browser sent. If anything fails, the transaction rolls back and the uploaded photo is deleted.</p>
+                <figure class="code-figure"><figcaption class="code-file">server/src/routes/clothing.js (abridged)</figcaption><pre class="code-box"><code>const item = await db.withTransaction(async (conn) =&gt; {
+  const clothId = await db.nextId(conn, &#x27;clothing&#x27;, &#x27;cloth_id&#x27;, &#x27;CL-&#x27;);
+  savedImage = await storeGarmentImage(body.image_url, clothId);
+  // INSERT ... approval_status &#x27;PENDING&#x27;, availability_status &#x27;UNAVAILABLE&#x27;
+});
+res.status(201).json(item);</code></pre></figure>
+              </div>
+            </li>
+            <li class="walk-step">
+              <span class="flow-step__num">4</span>
+              <div class="walk-step__body">
+                <h3>The browser gets JSON back</h3>
+                <p>The API answers <strong>201 Created</strong> with the saved row. The dashboard shows it under <em>My Donations</em> as Pending until an admin reviews it.</p>
+                <figure class="code-figure"><figcaption class="code-file">HTTP 201 response</figcaption><pre class="code-box"><code>{ &quot;cloth_id&quot;: &quot;CL-109&quot;, &quot;approval_status&quot;: &quot;PENDING&quot;,
+  &quot;availability_status&quot;: &quot;UNAVAILABLE&quot;,
+  &quot;image_url&quot;: &quot;https://…blob.vercel-storage.com/garments/CL-109-….jpg&quot;, … }</code></pre></figure>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <section id="auth" class="doc-section">
+          <h2>Logins and roles</h2>
+          <p>
+            When someone logs in, <code>POST /api/auth/login</code> looks up the email and compares the password with the stored
+            bcrypt hash. If they match, the server signs a <strong>JSON Web Token</strong> holding the user's ID and role,
+            and puts it in a cookie. The browser sends that cookie with every later request.
+          </p>
+          <p>
+            On each request, <code>readSession</code> verifies the token's signature with <code>JWT_SECRET</code> and sets
+            <code>req.user</code>. Routes then guard themselves with <code>requireRole</code>.
+          </p>
+          <figure class="code-figure"><figcaption class="code-file">server/src/auth.js</figcaption><pre class="code-box"><code>function issueSession(res, user) {
+  const token = jwt.sign({ sub: user.user_id, role: user.role }, config.jwtSecret, { expiresIn: &#x27;7d&#x27; });
+  res.cookie(COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: &#x27;lax&#x27;,
+    secure: config.isProduction,
+    maxAge: MAX_AGE_MS
+  });
+}
+
+/* requireRole() = any logged-in user; requireRole(&#x27;ADMIN&#x27;) = admins only. */
+function requireRole(role) {
+  return (req, res, next) =&gt; {
+    if (!req.user) return next(unauthorized(&#x27;Please log in to continue.&#x27;));
+    if (role &amp;&amp; req.user.role !== role) {
+      return next(forbidden(`This action is restricted to ${role.toLowerCase()} accounts.`));
+    }
+    next();
+  };
+}</code></pre></figure>
+          <p>
+            The server keeps no session table: the signed token is the proof. Changing a token in the browser breaks its
+            signature, so the server rejects it. The browser keeps a copy of the user's name and role only to draw the screens.
+          </p>
+        </section>
+
+        <section id="database" class="doc-section">
+          <h2>Talking to PostgreSQL</h2>
+          <p>
+            <code>server/src/db.js</code> opens a small connection pool with the <code>pg</code> package, using the
+            <code>DATABASE_URL</code> that the Neon integration puts in Vercel's settings. Queries are written with
+            <code>?</code> placeholders and converted to PostgreSQL's <code>$1</code>, <code>$2</code>, … before they run; values are always sent separately from the SQL.
+          </p>
+          <h3>Transactions</h3>
+          <p>Anything that changes more than one row goes through <code>withTransaction</code>. Either every change is saved, or none are.</p>
+          <figure class="code-figure"><figcaption class="code-file">server/src/db.js</figcaption><pre class="code-box"><code>async function withTransaction(fn) {
+  const client = await pool.connect();
+  try {
+    await client.query(&#x27;BEGIN&#x27;);
+    const result = await fn(wrapClient(client));
+    await client.query(&#x27;COMMIT&#x27;);
+    return result;
+  } catch (err) {
+    await client.query(&#x27;ROLLBACK&#x27;).catch(() =&gt; {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}</code></pre></figure>
+          <h3>Row locks stop double-booking</h3>
+          <p>
+            Two admins could approve two different requests for the same jacket at the same moment.
+            <code>SELECT … FOR UPDATE</code> locks the garment's row, so the second approval waits, then sees the jacket is already
+            Reserved and is refused.
+          </p>
+          <figure class="code-figure"><pre class="code-box"><code>// Admin approves a request (server/src/routes/requests.js)
+const [[row]] = await conn.query(&#x27;SELECT * FROM requests WHERE request_id = ? FOR UPDATE&#x27;, [req.params.id]);
+if (row.status !== &#x27;PENDING&#x27;) throw conflict(&#x27;This request has already been reviewed.&#x27;);
+
+// Lock the garment so two requests for it can&#x27;t both be approved.
+const [[item]] = await conn.query(&#x27;SELECT * FROM clothing WHERE cloth_id = ? FOR UPDATE&#x27;, [row.cloth_id]);
+if (!item || item.approval_status !== &#x27;APPROVED&#x27; || item.availability_status !== &#x27;AVAILABLE&#x27;) {
+  throw conflict(&#x27;Cannot approve: this garment is already reserved or distributed.&#x27;);
+}
+await conn.query(&quot;UPDATE clothing SET availability_status = &#x27;RESERVED&#x27; WHERE cloth_id = ?&quot;, [row.cloth_id]);</code></pre></figure>
+          <h3>The database checks the rules too</h3>
+          <p>The schema has five tables (users, admins, clothing, requests, distributions) linked by foreign keys. <code>CHECK</code> constraints mean that even a bug in the code can't store an impossible state.</p>
+          <figure class="code-figure"><figcaption class="code-file">server/sql/schema.sql</figcaption><pre class="code-box"><code>CREATE TABLE clothing (
+  cloth_id            VARCHAR(16) PRIMARY KEY,
+  donor_user_id       VARCHAR(16) NOT NULL REFERENCES users (user_id),
+  &quot;condition&quot;         VARCHAR(10) NOT NULL CHECK (&quot;condition&quot; = &#x27;GOOD&#x27;),
+  approval_status     VARCHAR(10) NOT NULL DEFAULT &#x27;PENDING&#x27;
+                      CHECK (approval_status IN (&#x27;PENDING&#x27;, &#x27;APPROVED&#x27;, &#x27;REJECTED&#x27;)),
+  availability_status VARCHAR(12) NOT NULL DEFAULT &#x27;UNAVAILABLE&#x27;
+                      CHECK (availability_status IN (&#x27;AVAILABLE&#x27;, &#x27;UNAVAILABLE&#x27;, &#x27;RESERVED&#x27;, &#x27;DISTRIBUTED&#x27;)),
+  ...
+);</code></pre></figure>
+        </section>
+
+        <section id="rules" class="doc-section">
+          <h2>Rules the server enforces</h2>
+          <p>The browser checks these too, for quick feedback, but only the server's checks count, because anyone can send requests without using the app.</p>
+          <dl class="rule-list">
+<div class="rule-item"><dt>Only GOOD-condition clothing can be listed</dt><dd>Checked in the route and again by a <code>CHECK</code> constraint in the table.<span class="rule-item__where"><code>POST /api/clothing</code></span></dd></div>
+<div class="rule-item"><dt>New listings always start Pending</dt><dd>The server sets the status itself; nothing the browser sends can skip review.<span class="rule-item__where"><code>POST /api/clothing</code></span></dd></div>
+<div class="rule-item"><dt>Rejections need a reason</dt><dd>An admin rejecting a listing or request must write remarks, so the donor or recipient knows why.<span class="rule-item__where"><code>PATCH …/review</code></span></dd></div>
+<div class="rule-item"><dt>The marketplace shows only approved, available items</dt><dd>The public query selects only those rows, and never selects donor IDs or contact details.<span class="rule-item__where"><code>GET /api/clothing</code></span></dd></div>
+<div class="rule-item"><dt>One active request per garment per person</dt><dd>A second Pending or Approved request for the same item is refused with 409.<span class="rule-item__where"><code>POST /api/requests</code></span></dd></div>
+<div class="rule-item"><dt>No double-booking</dt><dd>Approving a request locks the garment row (<code>FOR UPDATE</code>) and reserves it inside one transaction.<span class="rule-item__where"><code>PATCH /api/requests/:id/review</code></span></dd></div>
+<div class="rule-item"><dt>Handovers update three tables together</dt><dd>Completing a distribution marks it Completed, the request Fulfilled and the garment Distributed in one transaction. Failed or cancelled handovers put the garment back on the marketplace.<span class="rule-item__where"><code>PATCH /api/distributions/:id/status</code></span></dd></div>
+<div class="rule-item"><dt>Users only see their own records</dt><dd>Donor and recipient queries filter by the logged-in user's ID from the token, never by an ID the browser sends.<span class="rule-item__where"><code>GET /api/donor/clothing · /api/recipient/requests</code></span></dd></div>
+          </dl>
+          <h3>When something is refused</h3>
+          <p>
+            Handlers <code>throw</code> an <code>HttpError</code> such as <code>badRequest(...)</code> or <code>conflict(...)</code>.
+            One error handler in <code>server/src/errors.js</code> turns it into a status code and <code>{ "message": "…" }</code>,
+            which the app shows as a toast. Database rule violations become <strong>409</strong> or <strong>400</strong>, never a crash.
+          </p>
+        </section>
+
+        <section id="api" class="doc-section">
+          <h2>All endpoints</h2>
+          <p>Eighteen routes, all under <code>/api</code>, all sending and receiving JSON.</p>
+          <div class="doc-table-wrap">
+            <table class="doc-table doc-table--api">
+              <thead><tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">Who</th><th scope="col">What it does</th></tr></thead>
+              <tbody>
+<tr><td><span class="method-pill method-pill--post">POST</span></td><td><code>/api/auth/register</code></td><td>Public</td><td>Create a donor or recipient account (never admin); password hashed with bcrypt.</td></tr>
+<tr><td><span class="method-pill method-pill--post">POST</span></td><td><code>/api/auth/login</code></td><td>Public</td><td>Check the password hash, set the login cookie.</td></tr>
+<tr><td><span class="method-pill method-pill--post">POST</span></td><td><code>/api/auth/logout</code></td><td>Public</td><td>Clear the login cookie.</td></tr>
+<tr><td><span class="method-pill method-pill--patch">PATCH</span></td><td><code>/api/auth/profile</code></td><td>Logged in</td><td>Update own name, phone, address, recipient type.</td></tr>
+<tr><td><span class="method-pill method-pill--get">GET</span></td><td><code>/api/clothing</code></td><td>Public</td><td>Approved + available garments, no donor details.</td></tr>
+<tr><td><span class="method-pill method-pill--get">GET</span></td><td><code>/api/stats/public</code></td><td>Public</td><td>Landing-page impact counters.</td></tr>
+<tr><td><span class="method-pill method-pill--get">GET</span></td><td><code>/api/donor/clothing</code></td><td>Donor</td><td>Own listings with their request and handover status.</td></tr>
+<tr><td><span class="method-pill method-pill--post">POST</span></td><td><code>/api/clothing</code></td><td>Donor</td><td>New listing (GOOD only), saved as Pending.</td></tr>
+<tr><td><span class="method-pill method-pill--patch">PATCH</span></td><td><code>/api/clothing/:id/review</code></td><td>Admin</td><td>Approve (goes on the marketplace) or reject with remarks.</td></tr>
+<tr><td><span class="method-pill method-pill--get">GET</span></td><td><code>/api/recipient/requests</code></td><td>Recipient</td><td>Own requests with garment and handover details.</td></tr>
+<tr><td><span class="method-pill method-pill--post">POST</span></td><td><code>/api/requests</code></td><td>Recipient</td><td>Request an available garment; duplicates refused.</td></tr>
+<tr><td><span class="method-pill method-pill--patch">PATCH</span></td><td><code>/api/requests/:id/cancel</code></td><td>Recipient</td><td>Cancel own request while it is still Pending.</td></tr>
+<tr><td><span class="method-pill method-pill--patch">PATCH</span></td><td><code>/api/requests/:id/review</code></td><td>Admin</td><td>Approve (reserves the garment) or reject with remarks.</td></tr>
+<tr><td><span class="method-pill method-pill--post">POST</span></td><td><code>/api/distributions</code></td><td>Admin</td><td>Schedule the handover for an approved request (one per request).</td></tr>
+<tr><td><span class="method-pill method-pill--patch">PATCH</span></td><td><code>/api/distributions/:id/status</code></td><td>Admin</td><td>In progress, completed, failed or cancelled, in one transaction.</td></tr>
+<tr><td><span class="method-pill method-pill--get">GET</span></td><td><code>/api/admin/overview</code></td><td>Admin</td><td>Everything the admin dashboard shows.</td></tr>
+<tr><td><span class="method-pill method-pill--post">POST</span></td><td><code>/api/admin/reset</code></td><td>Admin</td><td>Restore the demo data (when ALLOW_DEMO_RESET is on).</td></tr>
+<tr><td><span class="method-pill method-pill--get">GET</span></td><td><code>/api/health</code></td><td>Public</td><td>Server and database status, used by /backendsetup.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="try-panel" aria-labelledby="try-title">
+            <div class="try-panel__head">
+              <h3 id="try-title">Try a public endpoint</h3>
+              <p>These run against the real API and show its actual answer.</p>
+            </div>
+            <div class="try-panel__buttons" role="group" aria-label="Endpoints to call">
+              <button type="button" class="btn btn-secondary btn-sm" data-try="/health">GET /api/health</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-try="/stats/public">GET /api/stats/public</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-try="/clothing">GET /api/clothing</button>
+            </div>
+            <p class="try-panel__meta" id="try-meta" aria-live="polite">Pick an endpoint to call it.</p>
+            <pre class="code-box try-panel__out" id="try-out" hidden><code></code></pre>
+          </div>
+        </section>
+
+        <section id="modes" class="doc-section">
+          <h2>Demo mode and live mode</h2>
+          <p>
+            Every screen calls <code>Revogue.API</code> in <code>js/api-client.js</code>. One function decides where each call goes:
+          </p>
+          <figure class="code-figure"><figcaption class="code-file">js/api-client.js</figcaption><pre class="code-box"><code>function dispatch(mockFn, path, options) {
+  return Config.USE_MOCK_API ? mockCall(mockFn) : requestJson(path, options);
+}</code></pre></figure>
+          <ul class="doc-list">
+            <li><strong>Live mode</strong> (<code>USE_MOCK_API</code> false): <code>requestJson</code> calls the Node API. This is always the case on revogue.vercel.app and when <code>npm start</code> serves the site.</li>
+            <li><strong>Demo mode</strong>: the same rules run in the browser (<code>js/storage-service.js</code>) on data kept in localStorage. Used when the project is opened with Live Server and no backend is connected.</li>
+          </ul>
+          <p><code>js/backend-flag.js</code> and <code>js/config.js</code> make that choice when the page loads, so none of the dashboard code knows or cares which mode it is in.</p>
+        </section>
+
+        <section id="deploy" class="doc-section">
+          <h2>Running it</h2>
+          <div class="deploy-grid">
+            <div class="deploy-card">
+              <h3>On the internet (Vercel)</h3>
+              <ul class="doc-list">
+                <li>Static pages are served by Vercel's CDN.</li>
+                <li><code>vercel.json</code> rewrites <code>/api/*</code> to <code>api/index.js</code>, a serverless function running the Express app.</li>
+                <li>Data: <strong>Neon PostgreSQL</strong>. Photos: <strong>Vercel Blob</strong>.</li>
+                <li>Settings come from environment variables: <code>DATABASE_URL</code>, <code>BLOB_READ_WRITE_TOKEN</code>, <code>JWT_SECRET</code>.</li>
+              </ul>
+            </div>
+            <div class="deploy-card">
+              <h3>On your laptop</h3>
+              <ul class="doc-list">
+                <li><code>npm install</code>, then put <code>DATABASE_URL</code> and <code>JWT_SECRET</code> in <code>server/.env</code>.</li>
+                <li><code>npm run db:setup</code> creates the tables and demo data on an empty database.</li>
+                <li><code>npm start</code> serves the site and the API on <code>http://localhost:3000</code>.</li>
+                <li>With Live Server instead, <a href="../backendsetup/">/backendsetup</a> connects the app to the local API.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="security" class="doc-section">
+          <h2>Security</h2>
+          <dl class="rule-list">
+<div class="rule-item"><dt>Passwords are hashed</dt><dd>bcrypt with cost 10. The database stores only the hash, and login compares hashes.</dd></div>
+<div class="rule-item"><dt>Every query is parameterized</dt><dd>Values travel separately from the SQL (<code>$1</code>, <code>$2</code>, …), so input can never change a query. No SQL injection.</dd></div>
+<div class="rule-item"><dt>The login cookie can't be read by scripts</dt><dd><code>HttpOnly</code>, <code>SameSite=Lax</code>, and <code>Secure</code> on the live site. It expires after 7 days.</dd></div>
+<div class="rule-item"><dt>Roles are checked on the server</dt><dd>Hiding a button in the browser is only convenience; <code>requireRole</code> is what actually blocks a request.</dd></div>
+<div class="rule-item"><dt>No secrets in the code</dt><dd>The database URL, Blob token and JWT secret live in Vercel's environment variables, and the API refuses to start without <code>JWT_SECRET</code>.</dd></div>
+<div class="rule-item"><dt>Server files aren't public</dt><dd><code>vercel.json</code> redirects any request for <code>/server/…</code> away, so the source and settings can't be downloaded.</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <span id="backend-footer-logo"></span>
+          <p class="footer-tagline">One REST API behind every screen: Node.js and Express, PostgreSQL on Neon, photos on Vercel Blob.</p>
+        </div>
+        <div class="footer-col">
+          <h4>This page</h4>
+          <ul>
+            <li><a href="#overview">The big picture</a></li>
+            <li><a href="#walkthrough">Walkthrough</a></li>
+            <li><a href="#api">All endpoints</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>More</h4>
+          <ul>
+            <li><a href="../index.html#/">Landing Page</a></li>
+            <li><a href="../nodejs/">Backend Architecture</a></li>
+            <li><a href="../backendsetup/">Setup Guide</a></li>
+            <li><a href="../github/">GitHub Repository</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Stack</h4>
+          <ul>
+            <li><span>Frontend: HTML, CSS, Vanilla JS</span></li>
+            <li><span>Backend: Node.js + Express</span></li>
+            <li><span>Database: PostgreSQL (Neon)</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Revogue — How the Backend Works</span>
+        <span>Excerpts are taken from the code in server/</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
